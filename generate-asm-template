@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+import sys
+import os
+from datetime import datetime
+
+NASM_TEMPLATE = """
+; ==============================================================================
+; {prog_name}.asm 
+;
+; Author: Michael Caballero
+; Last Modified: {date}
+; Email address: mcaballero.dev@gmail.com
+; Architecture: x86-64 (NASM syntax)
+; Description:
+;
+; assemble: yasm -g dwarf2 -f elf64 {prog_name}.asm -l {prog_name}.lst
+; link: gcc -o {prog_name} {prog_name}.o
+; run: {prog_name} 
+; debug: gdb ./{prog_name} 
+; output is: 
+; ==============================================================================
+
+; ******************************************************************************
+; Basic data declarations
+
+section     .data
+
+; ******************************************************************************
+; Uninitialized data declarations
+
+section     .bss
+
+; ----------
+; Define constants
+
+EXIT_SUCCESS    equ    0    ; successful operation
+SYS_exit        equ    60   ; call code for terminate
+
+; ******************************************************************************
+; Code Section
+
+section     .text
+global _start
+_start:
+
+last:
+    mov     rax, SYS_exit       ; Call code for exit
+    mov     rdi, EXIT_SUCCESS   ; Exit program with success
+    syscall
+"""
+
+def create_template():
+    """ Creates the NASM template file """
+    # Check for incorrect number of arguments or included extension
+    if len(sys.argv) < 2 or len(sys.argv[1].split(".")) > 1:
+        print("Error: Please provide a filename.")
+        print("Usage: generate_template <filename_without_extension>")
+        sys.exit(1)
+
+    filename = f"{sys.argv[1]}.asm"
+
+    if os.path.exists(filename):
+        print(f"Error: File '{filename}' already exists.")
+        sys.exit(1)
+
+    try:
+        date = datetime.now().strftime("%Y-%m-%d")
+        with open(filename, "w") as f:
+            f.write(NASM_TEMPLATE.format(prog_name=filename, date=date))
+        print(f"Success! Template assembly file created at: {filename}")
+    except IOError as e:
+        print(f"An error occurred while writing the file: {e}")
+
+if __name__ == "__main__":
+    create_template()
